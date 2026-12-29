@@ -1,0 +1,13 @@
+venv/
+.venv/
+.venv-1/
+__pycache__/
+*.pyc
+.DS_Store
+credentials.txt
+.env
+database.db
+uploads/*
+reports/*
+__MACOSX/
+*.log

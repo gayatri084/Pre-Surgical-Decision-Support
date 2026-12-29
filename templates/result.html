@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Result – {{ p.name }} – PreSurgicalAI</title>
+    <meta name="description" content="Pre-surgical cardiovascular risk assessment result for {{ p.name }}.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/report.css') }}">
+</head>
+<body>
+
+{% include 'sidebar.html' %}
+
+<div class="main-wrapper">
+    {% include 'navbar.html' %}
+
+        <div class="dashboard-header" style="margin-bottom: 28px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+            <div>
+                <h1>AI Pre-Surgical Assessment</h1>
+                <p>Clinical risk stratification result for <strong style="color:var(--accent-cyan)">{{ p.name }}</strong></p>
+            </div>
+            <div style="display:flex; gap:12px;">
+                <a href="{{ url_for('report', patient_id=p.id) }}" class="btn btn-primary">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                    View Full Report
+                </a>
+                <a href="{{ url_for('patient') }}" class="btn btn-secondary">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    New Patient
+                </a>
+            </div>
+        </div>
+
+        {% set prob_pct = (p.probability * 100) | round(1) %}
+        {% if p.risk_level == 'High Risk' %}
+        <div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-left: 5px solid #ef4444; border-radius: var(--radius-sm); padding: 20px 24px; margin-bottom: 28px; display:flex; align-items:center; gap:16px;">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="#ef4444"><path d="M12 2C6.47 2 2 6.47 2 12s4.47 10 10 10 10-4.47 10-10S17.53 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            <div>
+                <div style="font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; color: #fca5a5;">⚠ HIGH CARDIOVASCULAR RISK DETECTED</div>
+                <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">Immediate specialist cardiology review required before surgical planning. Patient must be stabilized.</div>
+            </div>
+        </div>
+        {% elif p.risk_level == 'Medium Risk' %}
+        <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-left: 5px solid #f59e0b; border-radius: var(--radius-sm); padding: 20px 24px; margin-bottom: 28px; display:flex; align-items:center; gap:16px;">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="#f59e0b"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+            <div>
+                <div style="font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; color: #fde68a;">⚡ MODERATE CARDIOVASCULAR RISK</div>
+                <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">Proceed with caution. Cardiology clearance and anesthesiologist review recommended.</div>
+            </div>
+        </div>
+        {% else %}
+        <div style="background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); border-left: 5px solid #10b981; border-radius: var(--radius-sm); padding: 20px 24px; margin-bottom: 28px; display:flex; align-items:center; gap:16px;">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="#10b981"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+            <div>
+                <div style="font-family: var(--font-heading); font-size: 1.1rem; font-weight: 700; color: #a7f3d0;">✓ LOW CARDIOVASCULAR RISK</div>
+                <div style="font-size: 0.88rem; color: var(--text-muted); margin-top: 4px;">Patient cleared for standard surgical protocols with routine pre-operative workup.</div>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="report-diagnostics-grid" style="margin-bottom: 28px;">
+            <div class="diagnostic-gauge-card">
+                <h4 style="font-family: var(--font-heading); font-size:1.1rem; font-weight:700; margin-bottom:20px;">CVD Risk Probability</h4>
+                <div class="radial-gauge">
+                    <svg class="radial-gauge-circle" viewBox="0 0 120 120" width="160" height="160">
+                        <circle class="gauge-bg" cx="60" cy="60" r="50"/>
+                        <circle class="gauge-fill" cx="60" cy="60" r="50"
+                            stroke-dasharray="{{ (p.probability * 314.16) | round(2) }} 314.16"
+                            stroke="{{ '#ef4444' if p.probability >= 0.7 else ('#f59e0b' if p.probability >= 0.35 else '#10b981') }}"
+                        />
+                    </svg>
+                    <div class="gauge-val-container">
+                        <span class="gauge-val" style="color: {{ '#ef4444' if p.probability >= 0.7 else ('#f59e0b' if p.probability >= 0.35 else '#10b981') }}">{{ prob_pct }}%</span>
+                        <span class="gauge-lbl">CVD Risk</span>
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%;">
+                    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 8px; padding: 12px; text-align:center;">
+                        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight:600; text-transform:uppercase; margin-bottom:4px;">Risk Level</div>
+                        {% if p.risk_level == 'High Risk' %}
+                        <span class="badge-risk badge-risk-high"><span class="badge-dot-risk"></span>{{ p.risk_level }}</span>
+                        {% elif p.risk_level == 'Medium Risk' %}
+                        <span class="badge-risk badge-risk-medium"><span class="badge-dot-risk"></span>{{ p.risk_level }}</span>
+                        {% else %}
+                        <span class="badge-risk badge-risk-low"><span class="badge-dot-risk"></span>{{ p.risk_level }}</span>
+                        {% endif %}
+                    </div>
+                    <div style="background: rgba(255,255,255,0.03); border: 1px solid var(--glass-border); border-radius: 8px; padding: 12px; text-align:center;">
+                        <div style="font-size: 0.7rem; color: var(--text-muted); font-weight:600; text-transform:uppercase; margin-bottom:4px;">Confidence</div>
+                        <div style="font-family: var(--font-heading); font-weight: 700; color: var(--accent-cyan);">{{ (p.confidence * 100) | round(1) }}%</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="diagnostic-details-card">
+                <h4>AI Clinical Recommendation</h4>
+                <div class="diagnostic-rec-box">{{ p.recommendation }}</div>
+
+                {% if p.risk_factors %}
+                <div style="margin-bottom: 16px;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted); font-weight:600; text-transform:uppercase; margin-bottom:10px;">Identified Risk Factors</div>
+                    <div class="diagnostic-risk-factors">
+                        {% for rf in p.risk_factors %}
+                        <span class="risk-factor-tag">{{ rf }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div style="background: rgba(255,255,255,0.02); border: 1px solid var(--glass-border); border-radius: 8px; padding: 16px;">
+                    <div style="font-size: 0.75rem; color: var(--text-muted); font-weight:600; text-transform:uppercase; margin-bottom: 12px;">Patient Vitals Summary</div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 0.82rem;">
+                        <div><span style="color:var(--text-muted);">Age:</span> <strong>{{ p.age }} yrs</strong></div>
+                        <div><span style="color:var(--text-muted);">Gender:</span> <strong>{{ p.gender | capitalize }}</strong></div>
+                        <div><span style="color:var(--text-muted);">BMI:</span> <strong>{{ (p.weight / ((p.height / 100) ** 2)) | round(1) }}</strong></div>
+                        <div><span style="color:var(--text-muted);">BP:</span> <strong>{{ p.systolic_bp | int }}/{{ p.diastolic_bp | int }}</strong></div>
+                        <div><span style="color:var(--text-muted);">Cholesterol:</span> <strong>Level {{ p.cholesterol }}</strong></div>
+                        <div><span style="color:var(--text-muted);">Glucose:</span> <strong>Level {{ p.glucose }}</strong></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="report-clinical-actions" style="margin-bottom:28px;">
+            <div class="action-block action-block-tests">
+                <h4>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="vertical-align:middle; margin-right:8px;"><path d="M7 12h2v1H7v-1zm0 2h2v1H7v-1zm0-4h2v1H7V10zm0-2h2v1H7V8zm6 8H9v-1h4v1zm0-2H9v-1h4v1zm0-2H9v-1h4v1zm0-2H9V8h4v2zm-6-5H5v13a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3H7zM19 3H5V2h14v1z"/></svg>
+                    Required Pre-Operative Tests
+                </h4>
+                <ul class="action-list">
+                    {% for test in p.required_tests %}
+                    <li>
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        {{ test }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="action-block action-block-prep">
+                <h4>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="vertical-align:middle; margin-right:8px;"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16l-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>
+                    Suggested Surgical Preparation
+                </h4>
+                <ul class="action-list">
+                    {% for prep in p.suggested_preparation %}
+                    <li>
+                        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                        {{ prep }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <a href="{{ url_for('report', patient_id=p.id) }}" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                Generate & Print Report
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                Return to Dashboard
+            </a>
+            <a href="{{ url_for('patient') }}" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                New Screening
+            </a>
+        </div>
+    </div>
+
+    {% include 'footer.html' %}
+</div>
+
+<style>
+.badge-risk { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 20px; font-family: var(--font-heading); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; }
+.badge-risk-high { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.3); }
+.badge-risk-medium { background: rgba(245, 158, 11, 0.15); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.3); }
+.badge-risk-low { background: rgba(16, 185, 129, 0.15); color: #a7f3d0; border: 1px solid rgba(16, 185, 129, 0.3); }
+.badge-dot-risk { width: 6px; height: 6px; border-radius: 50%; display: inline-block; }
+.badge-risk-high .badge-dot-risk { background: #ef4444; }
+.badge-risk-medium .badge-dot-risk { background: #f59e0b; }
+.badge-risk-low .badge-dot-risk { background: #10b981; }
+</style>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

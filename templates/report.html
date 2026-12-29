@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Clinical Report – {{ p.name }} – PreSurgicalAI</title>
+    <meta name="description" content="Printable AI-generated pre-surgical clinical report for {{ p.name }}.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/report.css') }}">
+</head>
+<body>
+
+{% include 'sidebar.html' %}
+
+<div class="main-wrapper">
+    {% include 'navbar.html' %}
+
+    <div class="page-container">
+
+        <div style="display:flex; gap:12px; margin-bottom:28px; flex-wrap:wrap;" class="no-print">
+            <button onclick="window.print()" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 8H5c-1.66 0-3 1.34-3 3v6h4v4h12v-4h4v-6c0-1.66-1.34-3-3-3zm-3 11H8v-5h8v5zm3-7c-.55 0-1-.45-1-1s.45-1 1-1 1 .45 1 1-.45 1-1 1zm-1-9H6v4h12V3z"/></svg>
+                Print / Save as PDF
+            </button>
+            <a href="{{ url_for('result', patient_id=p.id) }}" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+                Back to Result
+            </a>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                Dashboard
+            </a>
+        </div>
+
+        <div class="report-frame" id="printable-report">
+
+            <div class="report-header">
+                <div class="report-hospital-info">
+                    <h3>⚕ PreSurgicalAI Decision Support System</h3>
+                    <p>IEEE Conference Project · Intelligent Pre-Surgical Cardiovascular Risk Assessment</p>
+                    <p style="font-size: 0.75rem; margin-top: 4px; color: var(--text-muted);">Powered by XGBoost ML Classifier · Kaggle CVD Dataset Training</p>
+                </div>
+                <div class="report-meta-info">
+                    <h4>PRE-SURGICAL AI REPORT</h4>
+                    <p>Report ID: AI-{{ '%06d' | format(p.id) }}</p>
+                    <p>Generated: {{ current_date }}</p>
+                    <p>Consulting Physician: {{ doctor_name }}</p>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <div style="font-family: var(--font-heading); font-size: 0.8rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;">Section I: Patient Identification</div>
+                <div class="report-patient-summary">
+                    <div class="summary-item"><label>Patient Name</label><span>{{ p.name }}</span></div>
+                    <div class="summary-item"><label>Age</label><span>{{ p.age }} Years</span></div>
+                    <div class="summary-item"><label>Biological Gender</label><span>{{ p.gender | capitalize }}</span></div>
+                    <div class="summary-item"><label>Height</label><span>{{ p.height }} cm</span></div>
+                    <div class="summary-item"><label>Weight</label><span>{{ p.weight }} kg</span></div>
+                    <div class="summary-item"><label>BMI</label><span>{{ (p.weight / ((p.height / 100) ** 2)) | round(2) }} kg/m²</span></div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <div style="font-family: var(--font-heading); font-size: 0.8rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;">Section II: Clinical Parameters</div>
+                <div class="report-patient-summary">
+                    <div class="summary-item"><label>Systolic BP (ap_hi)</label><span>{{ p.systolic_bp | int }} mmHg</span></div>
+                    <div class="summary-item"><label>Diastolic BP (ap_lo)</label><span>{{ p.diastolic_bp | int }} mmHg</span></div>
+                    <div class="summary-item"><label>Pulse Pressure</label><span>{{ (p.systolic_bp - p.diastolic_bp) | int }} mmHg</span></div>
+                    <div class="summary-item"><label>Mean Arterial Pressure</label><span>{{ (p.diastolic_bp + (p.systolic_bp - p.diastolic_bp) / 3) | round(1) }} mmHg</span></div>
+                    <div class="summary-item"><label>Heart Rate</label><span>{{ p.heart_rate | int }} bpm</span></div>
+                    <div class="summary-item"><label>Cholesterol Grade</label><span>Level {{ p.cholesterol }}{% if p.cholesterol == 1 %} (Normal){% elif p.cholesterol == 2 %} (Above Normal){% else %} (High){% endif %}</span></div>
+                    <div class="summary-item"><label>Glucose Grade</label><span>Level {{ p.glucose }}{% if p.glucose == 1 %} (Normal){% elif p.glucose == 2 %} (Pre-Diabetic){% else %} (Diabetic){% endif %}</span></div>
+                    <div class="summary-item"><label>Smoking</label><span>{{ 'Yes – Active' if p.smoking else 'No' }}</span></div>
+                    <div class="summary-item"><label>Alcohol Intake</label><span>{{ 'Yes – Regular' if p.alcohol else 'No' }}</span></div>
+                    <div class="summary-item"><label>Physical Activity</label><span>{{ 'Yes – Active' if p.physical_activity else 'Sedentary' }}</span></div>
+                    {% if p.previous_disease %}
+                    <div class="summary-item" style="grid-column: span 2;"><label>Pre-existing Conditions</label><span>{{ p.previous_disease }}</span></div>
+                    {% endif %}
+                    {% if p.previous_surgery %}
+                    <div class="summary-item" style="grid-column: span 2;"><label>Surgical History</label><span>{{ p.previous_surgery }}</span></div>
+                    {% endif %}
+                    {% if p.symptoms %}
+                    <div class="summary-item" style="grid-column: span 2;"><label>Presenting Symptoms</label><span>{{ p.symptoms }}</span></div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <div style="font-family: var(--font-heading); font-size: 0.8rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;">Section III: AI Prediction Summary</div>
+                <div class="report-diagnostics-grid">
+                    <div class="diagnostic-gauge-card">
+                        <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">Cardiovascular Disease Probability</p>
+                        {% set prob_pct = (p.probability * 100) | round(1) %}
+                        <div class="radial-gauge">
+                            <svg class="radial-gauge-circle" viewBox="0 0 120 120" width="140" height="140">
+                                <circle class="gauge-bg" cx="60" cy="60" r="50"/>
+                                <circle class="gauge-fill" cx="60" cy="60" r="50"
+                                    stroke-dasharray="{{ (p.probability * 314.16) | round(2) }} 314.16"
+                                    stroke="{{ '#ef4444' if p.probability >= 0.7 else ('#f59e0b' if p.probability >= 0.35 else '#10b981') }}"
+                                />
+                            </svg>
+                            <div class="gauge-val-container">
+                                <span class="gauge-val" style="color: {{ '#ef4444' if p.probability >= 0.7 else ('#f59e0b' if p.probability >= 0.35 else '#10b981') }}">{{ prob_pct }}%</span>
+                                <span class="gauge-lbl">CVD Risk</span>
+                            </div>
+                        </div>
+                        <div style="text-align:left; width:100%; margin-top: 16px;">
+                            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--glass-border); font-size:0.83rem;">
+                                <span style="color:var(--text-muted);">Risk Classification</span>
+                                <strong style="color: {{ '#fca5a5' if p.risk_level == 'High Risk' else ('#fde68a' if p.risk_level == 'Medium Risk' else '#a7f3d0') }}">{{ p.risk_level }}</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--glass-border); font-size:0.83rem;">
+                                <span style="color:var(--text-muted);">CVD Probability</span>
+                                <strong>{{ prob_pct }}%</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--glass-border); font-size:0.83rem;">
+                                <span style="color:var(--text-muted);">Model Confidence</span>
+                                <strong>{{ (p.confidence * 100) | round(1) }}%</strong>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; padding:8px 0; font-size:0.83rem;">
+                                <span style="color:var(--text-muted);">AI Engine</span>
+                                <strong>XGBoost Classifier</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="diagnostic-details-card">
+                        <h4>AI-Generated Clinical Recommendation</h4>
+                        <div class="diagnostic-rec-box">{{ p.recommendation }}</div>
+
+                        {% if p.risk_factors %}
+                        <div style="margin-bottom: 16px;">
+                            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight:600; text-transform: uppercase; margin-bottom: 8px;">Contributing Risk Factors</div>
+                            <div class="diagnostic-risk-factors">
+                                {% for rf in p.risk_factors %}
+                                <span class="risk-factor-tag">{{ rf }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin-bottom: 24px;">
+                <div style="font-family: var(--font-heading); font-size: 0.8rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px;">Section IV: Pre-Operative Action Plan</div>
+                <div class="report-clinical-actions">
+                    <div class="action-block action-block-tests">
+                        <h4>Required Pre-Operative Investigations</h4>
+                        <ul class="action-list">
+                            {% for test in p.required_tests %}
+                            <li>
+                                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                {{ test }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="action-block action-block-prep">
+                        <h4>Surgical Preparation Protocol</h4>
+                        <ul class="action-list">
+                            {% for prep in p.suggested_preparation %}
+                            <li>
+                                <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+                                {{ prep }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="report-notes" style="margin-bottom: 28px;">
+                <label>Section V: Physician's Notes &amp; Observations</label>
+                <textarea placeholder="Add physician observations, additional clinical notes, or contraindications here before printing…"></textarea>
+            </div>
+
+            <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--glass-border); border-radius: 8px; padding: 16px; font-size: 0.78rem; color: var(--text-muted); margin-bottom: 28px;">
+                <strong style="color: var(--text-white);">⚠ Clinical Disclaimer:</strong> This report is generated by an AI decision support system trained on the Kaggle Cardiovascular Disease Dataset using XGBoost classification. It is intended to assist qualified medical professionals — NOT to replace clinical judgement. All AI predictions must be independently verified by the treating physician before any surgical decision is taken.
+            </div>
+
+            <div class="report-sign-off">
+                <div class="sign-box">
+                    <div class="sign-line"></div>
+                    <p>{{ doctor_name }}</p>
+                    <p>Attending Physician</p>
+                </div>
+                <div style="text-align:center; color: var(--text-muted); font-size:0.8rem;">
+                    <p>Report ID: AI-{{ '%06d' | format(p.id) }}</p>
+                    <p>{{ current_date }}</p>
+                </div>
+                <div class="sign-box">
+                    <div class="sign-line"></div>
+                    <p>Pre-Operative Clearance</p>
+                    <p>Date &amp; Stamp</p>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    {% include 'footer.html' %}
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+.report-frame {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-soft);
+    padding: 40px;
+    margin-bottom: 30px;
+    color: var(--text-white);
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid var(--accent-teal);
+    padding-bottom: 24px;
+    margin-bottom: 30px;
+}
+
+.report-hospital-info h3 {
+    font-family: var(--font-heading);
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-white);
+}
+
+.report-hospital-info p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.report-meta-info {
+    text-align: right;
+}
+
+.report-meta-info h4 {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--accent-cyan);
+}
+
+.report-meta-info p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 4px;
+}
+
+.report-patient-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    padding: 24px;
+    margin-bottom: 30px;
+}
+
+.summary-item {
+    font-size: 0.9rem;
+}
+
+.summary-item label {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+.summary-item span {
+    font-weight: 600;
+    color: var(--text-white);
+}
+
+.report-diagnostics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 30px;
+    margin-bottom: 30px;
+}
+
+@media(max-width: 768px) {
+    .report-diagnostics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.diagnostic-gauge-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    padding: 24px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.radial-gauge {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+}
+
+.radial-gauge-circle {
+    transform: rotate(-90deg);
+}
+
+.gauge-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.05);
+    stroke-width: 12;
+}
+
+.gauge-fill {
+    fill: none;
+    stroke: var(--accent-teal);
+    stroke-width: 12;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s ease;
+}
+
+.gauge-val-container {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.gauge-val {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 800;
+}
+
+.gauge-lbl {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.diagnostic-details-card {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    padding: 24px;
+}
+
+.diagnostic-details-card h4 {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    color: var(--text-white);
+}
+
+.diagnostic-rec-box {
+    background: rgba(0, 180, 216, 0.08);
+    border-left: 4px solid var(--accent-teal);
+    padding: 16px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    margin-bottom: 20px;
+}
+
+.diagnostic-risk-factors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.risk-factor-tag {
+    background: rgba(239, 68, 68, 0.1);
+    color: #fca5a5;
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    font-size: 0.75rem;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 12px;
+}
+
+.report-clinical-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 30px;
+}
+
+@media(max-width: 768px) {
+    .report-clinical-actions {
+        grid-template-columns: 1fr;
+    }
+}
+
+.action-block {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    padding: 24px;
+}
+
+.action-block h4 {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.action-block-tests h4 { color: var(--accent-cyan); }
+.action-block-prep h4 { color: var(--accent-teal); }
+
+.action-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.action-list li {
+    font-size: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.action-list li svg {
+    width: 14px;
+    height: 14px;
+    fill: var(--accent-teal);
+    flex-shrink: 0;
+}
+
+.report-notes {
+    margin-bottom: 40px;
+}
+
+.report-notes label {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+}
+
+.report-notes textarea {
+    width: 100%;
+    height: 100px;
+    background: rgba(11, 19, 43, 0.4);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-sm);
+    color: var(--text-white);
+    padding: 12px;
+    outline: none;
+    font-family: var(--font-primary);
+    font-size: 0.9rem;
+    resize: none;
+}
+
+.report-sign-off {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-top: 60px;
+}
+
+.sign-box {
+    text-align: center;
+    width: 200px;
+}
+
+.sign-line {
+    border-top: 1px solid var(--text-muted);
+    margin-bottom: 8px;
+    width: 100%;
+}
+
+.sign-box p {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+@media print {
+    body {
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+    
+    .sidebar, .navbar, .btn, .footer, .report-notes label, .report-notes textarea {
+        display: none !important;
+    }
+
+    .main-wrapper {
+        margin-left: 0 !important;
+        width: 100% !important;
+        padding: 0 !important;
+    }
+
+    .page-container {
+        padding: 0 !important;
+    }
+
+    .report-frame {
+        background: #ffffff !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        color: #000000 !important;
+    }
+
+    .report-header {
+        border-bottom-color: #000000 !important;
+    }
+
+    .report-hospital-info h3, .report-meta-info h4, .report-patient-summary span, .diagnostic-details-card h4 {
+        color: #000000 !important;
+    }
+
+    .report-patient-summary, .diagnostic-gauge-card, .diagnostic-details-card, .action-block {
+        background: #ffffff !important;
+        border: 1px solid #cccccc !important;
+        color: #000000 !important;
+    }
+
+    .gauge-bg {
+        stroke: #eeeeee !important;
+    }
+
+    .gauge-fill {
+        stroke: #333333 !important;
+    }
+
+    .diagnostic-rec-box {
+        background: #f5f5f5 !important;
+        border-left-color: #000000 !important;
+        color: #000000 !important;
+    }
+
+    .risk-factor-tag {
+        background: #f5f5f5 !important;
+        border-color: #999999 !important;
+        color: #000000 !important;
+    }
+
+    .action-block-tests h4, .action-block-prep h4 {
+        color: #000000 !important;
+    }
+
+    .report-notes {
+        display: block !important;
+    }
+    
+    .print-notes-box {
+        border: 1px solid #cccccc;
+        min-height: 80px;
+        padding: 10px;
+        margin-top: 10px;
+        font-size: 0.9rem;
+    }
+}

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard – PreSurgicalAI</title>
+    <meta name="description" content="Pre-surgical AI clinical analytics dashboard with real-time risk distribution and patient summaries.">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+{% include 'sidebar.html' %}
+
+<div class="main-wrapper">
+    {% include 'navbar.html' %}
+
+    <div class="alert-container" id="alert-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        {% endwith %}
+    </div>
+
+    <div class="page-container">
+        <div class="dashboard-header">
+            <h1>Clinical Command Centre</h1>
+            <p>Real-time pre-surgical AI analytics and patient risk monitoring</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card stat-card-total">
+                <div class="stat-info">
+                    <span class="stat-label">Total Screenings</span>
+                    <span class="stat-value" id="stat-total">{{ total_patients }}</span>
+                </div>
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+                </div>
+            </div>
+            <div class="stat-card stat-card-high">
+                <div class="stat-info">
+                    <span class="stat-label">High Risk</span>
+                    <span class="stat-value">{{ high_risk }}</span>
+                </div>
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                </div>
+            </div>
+            <div class="stat-card stat-card-medium">
+                <div class="stat-info">
+                    <span class="stat-label">Medium Risk</span>
+                    <span class="stat-value">{{ med_risk }}</span>
+                </div>
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>
+                </div>
+            </div>
+            <div class="stat-card stat-card-low">
+                <div class="stat-info">
+                    <span class="stat-label">Low Risk</span>
+                    <span class="stat-value">{{ low_risk }}</span>
+                </div>
+                <div class="stat-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                </div>
+            </div>
+        </div>
+
+        <div class="visuals-grid">
+            <div class="visual-card">
+                <div class="visual-card-title">
+                    Monthly Pre-Op Screening Trend
+                    <span style="font-size:0.75rem; color:var(--text-muted); font-weight:400;">Last 6 months</span>
+                </div>
+                <div class="chart-container">
+                    <canvas id="admissionTrendChart"></canvas>
+                </div>
+            </div>
+            <div class="visual-card">
+                <div class="visual-card-title">Risk Distribution</div>
+                <div class="chart-container">
+                    <canvas id="riskDistributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 32px;">
+            <div class="visual-card">
+                <div class="visual-card-title">System Health Monitor</div>
+                <div class="system-status-list">
+                    <div class="status-item">
+                        <div class="status-info">
+                            <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+                            AI Prediction Engine
+                        </div>
+                        <div class="status-indicator" id="sys-status-text">
+                            <div class="status-dot loading" id="sys-status-dot"></div>
+                            LOADING...
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-info">
+                            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-5 14H4v-4h11v4zm0-5H4V9h11v4zm5 5h-4V9h4v9z"/></svg>
+                            Clinical Database (SQLite)
+                        </div>
+                        <div class="status-indicator">
+                            <div class="status-dot"></div>
+                            ONLINE
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-info">
+                            <svg viewBox="0 0 24 24"><path d="M9 21c0 .55.45 1 1 1h4c.55 0 1-.45 1-1v-1H9v1zm3-19C8.14 2 5 5.14 5 9c0 2.38 1.19 4.47 3 5.74V17c0 .55.45 1 1 1h6c.55 0 1-.45 1-1v-2.26c1.81-1.27 3-3.36 3-5.74 0-3.86-3.14-7-7-7z"/></svg>
+                            XGBoost Model (v2.1.4)
+                        </div>
+                        <div class="status-indicator">
+                            <div class="status-dot"></div>
+                            LOADED
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-info">
+                            <svg viewBox="0 0 24 24"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4z"/></svg>
+                            Clinical Session Security
+                        </div>
+                        <div class="status-indicator">
+                            <div class="status-dot"></div>
+                            SECURED
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visual-card">
+                <div class="visual-card-title">Quick Actions</div>
+                <div style="display:flex; flex-direction:column; gap: 14px; margin-top: 8px;">
+                    <a href="{{ url_for('patient') }}" class="btn btn-primary" style="justify-content: flex-start; padding: 16px 20px;">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                        Register New Patient &amp; Run AI Screening
+                    </a>
+                    <a href="{{ url_for('archive') }}" class="btn btn-secondary" style="justify-content: flex-start; padding: 16px 20px; text-decoration: none;">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                        View Reports Archive
+                    </a>
+                    <a href="{{ url_for('settings') }}" class="btn btn-secondary" style="justify-content: flex-start; padding: 16px 20px; text-decoration: none;">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+                        System Configuration
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="recent-patients-card">
+            <div class="visual-card-title" style="margin-bottom: 20px; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 700;">
+                Recent AI Predictions
+                <a href="{{ url_for('patient') }}" class="btn btn-primary" style="padding: 8px 18px; font-size:0.82rem;">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+                    New Screening
+                </a>
+            </div>
+
+            {% if recent_patients %}
+            <div class="table-responsive">
+                <table class="patient-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Patient Name</th>
+                            <th>Age / Gender</th>
+                            <th>BP (Sys/Dia)</th>
+                            <th>Risk Level</th>
+                            <th>Probability</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for pt in recent_patients %}
+                        <tr>
+                            <td style="color: var(--text-muted); font-size: 0.8rem;">{{ pt.id }}</td>
+                            <td>
+                                <div class="patient-cell-name">{{ pt.name }}</div>
+                                <div class="patient-cell-meta">ID #{{ pt.id }}</div>
+                            </td>
+                            <td>
+                                {{ pt.age }} yrs<br>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">{{ pt.gender | capitalize }}</span>
+                            </td>
+                            <td>
+                                {{ pt.systolic_bp | int }}/{{ pt.diastolic_bp | int }} mmHg
+                            </td>
+                            <td>
+                                {% if pt.risk_level == 'High Risk' %}
+                                <span class="badge-risk badge-risk-high"><span class="badge-dot-risk"></span>{{ pt.risk_level }}</span>
+                                {% elif pt.risk_level == 'Medium Risk' %}
+                                <span class="badge-risk badge-risk-medium"><span class="badge-dot-risk"></span>{{ pt.risk_level }}</span>
+                                {% else %}
+                                <span class="badge-risk badge-risk-low"><span class="badge-dot-risk"></span>{{ pt.risk_level }}</span>
+                                {% endif %}
+                            </td>
+                            <td style="font-weight: 600; color: var(--accent-cyan);">
+                                {{ (pt.probability * 100) | round(1) }}%
+                            </td>
+                            <td style="font-size:0.8rem; color:var(--text-muted);">
+                                {{ pt.created_at[:10] if pt.created_at else 'N/A' }}
+                            </td>
+                            <td>
+                                <div class="action-btn-group">
+                                    <a href="{{ url_for('result', patient_id=pt.id) }}" class="btn-icon-only" title="View Result">
+                                        <svg viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+                                    </a>
+                                    <a href="{{ url_for('report', patient_id=pt.id) }}" class="btn-icon-only" title="View Report">
+                                        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div style="text-align:center; padding: 60px 20px; color: var(--text-muted);">
+                <svg viewBox="0 0 24 24" width="48" height="48" fill="rgba(165, 180, 252, 0.3)" style="display:block; margin: 0 auto 16px;"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+                <p style="font-size:1rem; font-weight:600; margin-bottom:8px;">No AI screenings performed yet.</p>
+                <p style="font-size: 0.85rem;">Register a patient to begin the pre-surgical AI assessment workflow.</p>
+                <a href="{{ url_for('patient') }}" class="btn btn-primary" style="margin-top: 20px;">
+                    Register First Patient
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% include 'footer.html' %}
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>
